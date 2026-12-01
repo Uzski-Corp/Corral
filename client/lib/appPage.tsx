@@ -1,50 +1,70 @@
-import { AppScreen } from "@/components/session/AppScreen";
 import type { ViewId } from "@/components/app/Shell";
-import type { AppSearch } from "@/lib/appPath";
-import { appReviewState } from "@/lib/auth/appState";
+import { locationFromPath } from "@/lib/appPath";
+import { appReviewState, type AppReviewState } from "@/lib/auth/appState";
 import { getConfig } from "@/lib/config";
-import { kbReviewState } from "@/lib/kb/state";
-import { leadsReviewState } from "@/lib/leads/state";
-import { discoveryReviewState } from "@/lib/discovery/state";
-import { sequenceReviewState } from "@/lib/sequences/state";
-import { uniboxReviewState } from "@/lib/unibox/state";
-import { settingsReviewState } from "@/lib/integrations/state";
-import { mcpReviewState } from "@/lib/mcp/state";
-import { contactsReviewState } from "@/lib/contacts/state";
+import { kbReviewState, type KbReviewState } from "@/lib/kb/state";
+import { leadsReviewState, type LeadsReviewState } from "@/lib/leads/state";
+import { discoveryReviewState, type DiscoveryReviewState } from "@/lib/discovery/state";
+import { sequenceReviewState, type SequenceReviewState } from "@/lib/sequences/state";
+import { uniboxReviewState, type UniboxReviewState } from "@/lib/unibox/state";
+import { settingsReviewState, type SettingsReviewState } from "@/lib/integrations/state";
+import { mcpReviewState, type McpReviewState } from "@/lib/mcp/state";
+import { contactsReviewState, type ContactsReviewState } from "@/lib/contacts/state";
 
-/** One signed-in screen. The path is a real page; review fixtures stay on ?state=. */
-export async function renderAppPage(view: ViewId, searchParams: Promise<AppSearch>, extra?: { tab?: string; segment?: string }) {
-  const q = await searchParams;
-  const one = (k: string) => (Array.isArray(q[k]) ? q[k][0] : q[k]);
+type SearchReader = { get(name: string): string | null };
+
+export type AppScreenRouteProps = {
+  preview?: AppReviewState;
+  kb?: KbReviewState;
+  leads?: LeadsReviewState;
+  discovery?: DiscoveryReviewState;
+  sequences?: SequenceReviewState;
+  unibox?: UniboxReviewState;
+  settings?: SettingsReviewState;
+  developer?: McpReviewState;
+  contacts?: ContactsReviewState;
+  settingsTab?: string;
+  initialView: ViewId;
+  initialSegment?: string;
+  cmdk: boolean;
+  collapsed: boolean;
+  drawer: boolean;
+  dialog: boolean;
+};
+
+/**
+ * Props for the one shell mounted in the /app layout.
+ * The key stays "live" across ordinary sidenav moves so the shell does not remount.
+ * A ?state= review link, or a shell deep link, gets its own key.
+ */
+export function appScreenProps(pathname: string, search: SearchReader): { key: string; props: AppScreenRouteProps } {
+  const loc = locationFromPath(pathname);
+  const state = search.get("state") ?? undefined;
   const { reviewStates } = getConfig();
-  const preview = appReviewState(one("state"), reviewStates);
-  const kb = kbReviewState(view, one("state"), reviewStates);
-  const leads = leadsReviewState(view, one("state"), reviewStates);
-  const discovery = discoveryReviewState(view, one("state"), reviewStates);
-  const sequences = sequenceReviewState(view, one("state"), reviewStates);
-  const unibox = uniboxReviewState(view, one("state"), reviewStates);
-  const settings = settingsReviewState(view, one("state"), reviewStates);
-  const developer = mcpReviewState(view, one("state"), reviewStates);
-  const contacts = contactsReviewState(view, one("state"), reviewStates);
-  return (
-    <AppScreen
-      key={`${preview ?? "live"}-${kb ?? ""}-${leads ?? ""}-${discovery ?? ""}-${sequences ?? ""}-${unibox ?? ""}-${settings ?? ""}-${developer ?? ""}-${contacts ?? ""}-${extra?.tab ?? ""}-${extra?.segment ?? ""}`}
-      preview={preview}
-      kb={kb}
-      leads={leads}
-      discovery={discovery}
-      sequences={sequences}
-      unibox={unibox}
-      settings={settings}
-      developer={developer}
-      contacts={contacts}
-      settingsTab={extra?.tab}
-      initialView={view}
-      initialSegment={extra?.segment}
-      cmdk={one("cmdk") === "1"}
-      collapsed={one("collapsed") === "1"}
-      drawer={one("nav") === "1"}
-      dialog={one("dialog") === "enroll"}
-    />
-  );
+  const view = loc.view;
+  const preview = appReviewState(state, reviewStates);
+  const kb = kbReviewState(view, state, reviewStates);
+  const leads = leadsReviewState(view, state, reviewStates);
+  const discovery = discoveryReviewState(view, state, reviewStates);
+  const sequences = sequenceReviewState(view, state, reviewStates);
+  const unibox = uniboxReviewState(view, state, reviewStates);
+  const settings = settingsReviewState(view, state, reviewStates);
+  const developer = mcpReviewState(view, state, reviewStates);
+  const contacts = contactsReviewState(view, state, reviewStates);
+  const cmdk = search.get("cmdk") === "1";
+  const collapsed = search.get("collapsed") === "1";
+  const drawer = search.get("nav") === "1";
+  const dialog = search.get("dialog") === "enroll";
+  const review = Boolean(state || cmdk || collapsed || drawer || dialog);
+  const key = review
+    ? [view, state ?? "", preview ?? "", kb ?? "", leads ?? "", discovery ?? "", sequences ?? "", unibox ?? "", settings ?? "", developer ?? "", contacts ?? "", cmdk ? "cmdk" : "", collapsed ? "collapsed" : "", drawer ? "nav" : "", dialog ? "enroll" : ""].join("|")
+    : "live";
+  return {
+    key,
+    props: {
+      preview, kb, leads, discovery, sequences, unibox, settings, developer, contacts,
+      settingsTab: loc.tab, initialView: view, initialSegment: loc.segment,
+      cmdk, collapsed, drawer, dialog,
+    },
+  };
 }

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { viewTitle, type AppSearch } from "@/lib/appPath";
-import { renderAppPage } from "@/lib/appPage";
+import { viewTitle } from "@/lib/appPath";
 
 export const metadata: Metadata = { title: viewTitle("segments") };
 
-export default async function Page({ params, searchParams }: { params: Promise<{ segment: string }>; searchParams: Promise<AppSearch> }) {
-  const { segment } = await params;
-  return renderAppPage("segments", searchParams, { segment });
+/** URL and document title. The shell stays mounted in the /app layout. */
+export default function Page() {
+  return null;
 }

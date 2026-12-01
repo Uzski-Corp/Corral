@@ -4,11 +4,10 @@ import { isValidElement, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { Metadata } from "next";
 import { HEROES } from "@/components/marketing/landing-v/copy";
-import { absoluteUrl, homeJsonLd, pricingJsonLd, ICONS, THEME } from "@/lib/marketing/seo";
+import { absoluteUrl, pricingJsonLd, ICONS, THEME } from "@/lib/marketing/seo";
 import { ROUTES, SITE_URL, type SiteRoute } from "@/lib/marketing/site";
 import * as layout from "@/app/layout";
 import manifest from "@/app/manifest";
-import Home, { metadata as home } from "@/app/page";
 import Pricing, { metadata as pricing } from "@/app/pricing/page";
 import { metadata as security } from "@/app/security/page";
 import { metadata as mcp } from "@/app/mcp/page";
@@ -25,7 +24,7 @@ const canonicalOf = (m: Metadata) => (m.alternates?.canonical as string | undefi
 const params = <T,>(p: T) => ({ params: Promise.resolve(p) }) as never;
 
 const STATIC: [SiteRoute, Metadata][] = [
-  [ROUTES.home, home], [ROUTES.pricing, pricing], [ROUTES.security, security], [ROUTES.mcp, mcp],
+  [ROUTES.pricing, pricing], [ROUTES.security, security], [ROUTES.mcp, mcp],
   [ROUTES.changelog, changelog], [ROUTES.fenceline, fenceline], [ROUTES.signIn, signIn],
 ];
 
@@ -59,7 +58,7 @@ describe("the root layout", () => {
   it("sets theme-color for light and dark from THEME", () => {
     expect(layout.viewport.themeColor).toEqual([
       { media: "(prefers-color-scheme: light)", color: "#F9F9FA" },
-      { media: "(prefers-color-scheme: dark)", color: "#1C1C1C" },
+      { media: "(prefers-color-scheme: dark)", color: "#201F1E" },
     ]);
   });
 
@@ -90,9 +89,6 @@ describe("JSON-LD on the pages", () => {
     const ld = kids.find((k) => isValidElement(k) && (k.type as { name?: string }).name === "JsonLd") as ReactElement<{ data: unknown }> | undefined;
     return ld?.props.data;
   };
-  it("/ renders the Organization, WebSite and SoftwareApplication graph", () => {
-    expect(ldOf(Home())).toEqual(homeJsonLd());
-  });
   it("/pricing renders the FAQPage", () => {
     expect(ldOf(Pricing())).toEqual(pricingJsonLd());
   });

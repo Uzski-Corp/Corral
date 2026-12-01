@@ -1,0 +1,24 @@
+.pay {
+  min-height: 100dvh;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 24px;
+}
+.pay__bar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.pay__brand { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: inherit; text-decoration: none; }
+.pay__paddle { font-size: 12px; color: var(--color-text-quaternary); }
+.pay__main { margin-top: 148px; width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.pay__main h1 { margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.pay__card { width: 100%; padding: 18px 20px; display: flex; gap: 12px; align-items: flex-start; background: var(--color-surface-raised); border: 1px solid var(--color-border-subtle); border-radius: 12px; }
+.pay__card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--color-text-body); flex: 1; }
+.pay__acts { display: flex; gap: 12px; align-items: center; }
+.pay__back { font-size: 14px; font-weight: 500; color: var(--color-action); text-decoration: none; }
+.pay__back:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  .pay { padding: 20px 16px; }
+  .pay__main { margin-top: 64px; }
+  .pay__bar { align-items: flex-start; flex-direction: column; gap: 8px; }
+}

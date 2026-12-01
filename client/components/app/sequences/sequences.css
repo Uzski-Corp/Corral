@@ -64,7 +64,7 @@
 
 /* run numbers */
 .q-nums { display: flex; flex-direction: column; gap: 8px; }
-.q-nums__list { margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: var(--radius-card); background: #FCFCFC; box-shadow: 0 0 0 1px var(--color-border-subtle); overflow: hidden; }
+.q-nums__list { margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: 0 0 0 1px var(--color-border-subtle); overflow: hidden; }
 .q-nums__list > div { padding: 10px 14px; min-width: 0; }
 .q-nums__list > div + div { border-left: 1px solid var(--color-border-subtle); }
 .q-nums dt { font-size: 12px; color: var(--color-text-tertiary); white-space: nowrap; }
@@ -79,7 +79,7 @@
 .q-issues__list li > span { color: var(--color-text-secondary); }
 
 /* launching */
-.q-launching { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--radius-card); background: #FCFCFC; box-shadow: 0 0 0 1px var(--color-info-200); }
+.q-launching { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--radius-card); background: var(--color-surface-raised); box-shadow: 0 0 0 1px var(--color-info-200); }
 .q-launching__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--text-label); }
 .q-launching__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
 .q-launching__list li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--color-text-tertiary); }
@@ -103,7 +103,7 @@
 .q-ed__tabs { display: none; padding: 10px 16px 0; }
 .q-ed__cols { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
 .q-ed__write { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 32px; min-width: 0; }
-.q-ed__preview { padding: 18px 20px 48px; min-width: 0; background: #FCFCFC; border-top: 1px solid var(--color-border-subtle); }
+.q-ed__preview { padding: 18px 20px 48px; min-width: 0; background: var(--color-surface-raised); border-top: 1px solid var(--color-border-subtle); }
 .q-ed textarea { font-size: 13.5px; line-height: 21px; resize: vertical; }
 .q-tools { display: inline-flex; align-items: center; gap: 2px; margin: -6px -8px -6px 0; }
 .q-brace { font-family: var(--font-mono); font-size: 11px; letter-spacing: -1px; color: var(--color-text-tertiary); margin-right: 2px; }

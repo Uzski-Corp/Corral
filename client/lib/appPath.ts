@@ -1,6 +1,6 @@
 import type { ViewId } from "@/components/app/Shell";
 
-const VIEWS: readonly ViewId[] = ["unibox", "companies", "discovery", "contacts", "segments", "sequences", "products", "knowledge", "settings"];
+const VIEWS: readonly ViewId[] = ["home", "unibox", "companies", "discovery", "contacts", "segments", "sequences", "products", "knowledge", "settings"];
 
 /** Settings pages that are their own route. Integrations is the index, `/app/settings`. */
 export const SETTINGS_PAGES = ["profile", "workspace", "team", "integrations", "billing", "sms", "mcp", "keys", "docs"] as const;
@@ -8,7 +8,8 @@ export const SETTINGS_PAGES = ["profile", "workspace", "team", "integrations", "
 export type AppLocation = { view: ViewId; segment?: string; tab?: string };
 
 const VIEW_TITLE: Record<ViewId, string> = {
-  unibox: "Unibox",
+  home: "Home",
+  unibox: "Conversations",
   companies: "Companies",
   discovery: "Discovery",
   contacts: "Contacts",
@@ -31,7 +32,7 @@ function isSettingsPage(value: string): boolean {
   return (SETTINGS_PAGES as readonly string[]).includes(value);
 }
 
-/** Where a shell screen lives. Unibox is `/app`. Settings pages and a saved segment are path segments. */
+/** Where a shell screen lives. Home is `/app`. Conversations live at `/app/unibox`. */
 export function appPath(view: ViewId, opts?: { segment?: string; tab?: string; state?: string }): string {
   let path = "/app";
   if (view === "settings") {
@@ -39,7 +40,7 @@ export function appPath(view: ViewId, opts?: { segment?: string; tab?: string; s
     path = tab ? `/app/settings/${tab}` : "/app/settings";
   } else if (view === "segments") {
     path = opts?.segment ? `/app/segments/${encodeURIComponent(opts.segment)}` : "/app/segments";
-  } else if (view !== "unibox") {
+  } else if (view !== "home") {
     path = `/app/${view}`;
   }
   return opts?.state ? `${path}?state=${encodeURIComponent(opts.state)}` : path;
@@ -68,13 +69,12 @@ export function legacyAppRedirect(pathname: string, search: string): string | nu
 
   if (slug.length === 0 && q.has("view")) {
     const raw = q.get("view") ?? "";
-    const view = isView(raw) ? raw : "unibox";
+    const view = isView(raw) ? raw : "home";
     return `${appPath(view, {
       segment: view === "segments" ? q.get("segment") ?? undefined : undefined,
       tab: view === "settings" ? q.get("tab") ?? undefined : undefined,
     })}${keptQuery(search)}`;
   }
-  if (slug.length === 1 && slug[0] === "unibox") return `/app${keptQuery(search)}`;
   if (slug[0] === "settings" && slug[1] === "integrations" && slug.length === 2) return `/app/settings${keptQuery(search)}`;
   if (slug[0] === "settings" && slug.length === 1) {
     const tab = q.get("tab");
@@ -89,9 +89,9 @@ export type AppRoute =
   | { type: "page"; view: ViewId; segment?: string; tab?: string };
 
 function parseSlug(slug: string[] | undefined): AppRoute {
-  if (!slug?.length) return { type: "page", view: "unibox" };
+  if (!slug?.length) return { type: "page", view: "home" };
   const [head, ...rest] = slug;
-  if (!head || !isView(head) || head === "unibox") return { type: "not-found" };
+  if (!head || !isView(head)) return { type: "not-found" };
   if (head === "settings") {
     if (rest.length === 0) return { type: "page", view: "settings" };
     if (rest.length === 1 && rest[0] && isSettingsPage(rest[0]) && rest[0] !== "integrations") {

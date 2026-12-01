@@ -7,12 +7,11 @@ import { audit, WIDTHS } from "./axe";
  * The site has no review states, so it runs in the "app" project against `next start`.
  */
 const PAGES: [path: string, h1: RegExp][] = [
-  ["/", /Find companies that need what you sell/],
   ["/fenceline", /./],
   ["/pricing", /Pay for the ground/],
   ["/security", /./],
-  ["/mcp", /Corral, from the tools/],
-  ["/changelog", /What’s new in Corral\./],
+  ["/mcp", /^MCP$/],
+  ["/changelog", /^Changelog$/],
   ["/legal/terms", /./],
   ["/legal/privacy", /./],
   ["/legal/dpa", /./],
@@ -33,7 +32,7 @@ for (const { name, viewport } of WIDTHS) {
     test("the 404 page has no axe violations", async ({ page }) => {
       const res = await page.goto("/no-such-page");
       expect(res?.status()).toBe(404);
-      await expect(page.getByRole("heading", { level: 1, name: "This page swam off." })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "This page isn't here." })).toBeVisible();
       expect(await audit(page)).toEqual([]);
     });
   });

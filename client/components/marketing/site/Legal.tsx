@@ -1,20 +1,18 @@
-/* The recommended Doop draft summaries render for Terms and Privacy.
-   Full ENG-87c working text remains in lib/marketing/legal.ts. The DPA keeps its outline.
-   Search indexing remains controlled by the legal claim in lib/marketing/site.ts. */
+/* Terms and Privacy render the 404 + Legal canon. Full ENG-87c text stays in lib/marketing/legal.ts.
+   The DPA keeps its outline. Search indexing stays on the legal claim in lib/marketing/site.ts. */
 import Link from "next/link";
 import { EditorialTerms } from "./EditorialTerms";
 import { EditorialPrivacy } from "./EditorialPrivacy";
-import { LEGAL_UPDATED } from "@/lib/marketing/legal";
 import { ROUTES } from "@/lib/marketing/site";
 import { AgentSitePage } from "@/components/marketing/landing-v/SitePage";
 
 export type LegalDoc = "terms" | "privacy" | "dpa";
 export const LEGAL: Record<LegalDoc, { title: string; kicker: string; lede: string; outline: [string, string][] }> = {
-  terms: { title: "Terms of service", kicker: "Legal", lede: `The agreement between Uzski Corp and the workspaces that use Corral. Last updated ${LEGAL_UPDATED}.`,
+  terms: { title: "Terms of Service", kicker: "Legal", lede: "These terms govern your use of Corral, a workspace operated by Uzski Corp.",
     outline: [["The service", "What Corral provides, and what it doesn’t."], ["Your account", "Who can sign in, owners and members, and keeping access safe."],
       ["Sending", "Your mailboxes, your recipients, and the rules on consent and unsubscribing."], ["Plans and payment", "Billing, reads, changes and cancelling."],
       ["Your content", "What you own, and the licence Corral needs to run the service."], ["Ending", "Closing a workspace, export and deletion."], ["Liability", "Limits, warranties and disputes."]] },
-  privacy: { title: "Privacy notice", kicker: "Legal", lede: `What Corral collects, why, and your choices, for customers and for the people Corral writes to. Last updated ${LEGAL_UPDATED}.`,
+  privacy: { title: "Privacy Policy", kicker: "Legal", lede: "This policy explains how Uzski Corp collects, uses, shares and protects personal information when you use Corral.",
     outline: [["What we collect", "Account data, workspace content, and what Corral reads from public websites."], ["Why", "Running the service, and nothing we don’t say here."],
       ["People you write to", "How recipients can ask what Corral holds about them, and opt out."], ["Sharing", "Subprocessors and the integrations you connect."],
       ["Keeping and deleting", "How long, and what happens when you leave."], ["Your rights", "Access, correction, deletion and complaints."]] },

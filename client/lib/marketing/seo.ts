@@ -16,11 +16,9 @@ export const CONTACT_EMAIL = "hello@corral.so";
 /** The legal entity behind Corral (lib/marketing/legal.ts). */
 export const LEGAL_NAME = "Uzski Corp";
 
-/** Browser chrome and the installed app. Light: the landing directions' page white (--lv-page, Aegon's #F9F9FA), a
-    hair off pure white so the bar reads as the page, not a gap above it. Dark: the brand ink of the Corral mark's tile
-    and --color-surface-inverse (#1C1C1C); the site has no dark theme, so a dark OS gets the mark's own colour rather
-    than a white slab or the loud action blue. */
-export const THEME = { light: "#F9F9FA", dark: "#1C1C1C" } as const;
+/** Browser chrome and the installed app. Light: the landing directions' page white (--lv-page, Aegon's #F9F9FA).
+    Dark: the app page from the Corral dark frames (#201F1E). */
+export const THEME = { light: "#F9F9FA", dark: "#201F1E" } as const;
 
 /** Raster icons for the manifest and the Organization logo, rendered from public/icon.svg (rsvg-convert). */
 export const ICONS = [

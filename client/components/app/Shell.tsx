@@ -7,19 +7,22 @@ import { Avatar, Kbd, Monogram, cx } from "./primitives";
 import { DropdownMenu, Tooltip, type MenuEntry } from "./Overlays";
 import { Skeleton } from "./States";
 
-export type ViewId = "unibox" | "companies" | "discovery" | "contacts" | "segments" | "sequences" | "products" | "knowledge" | "settings";
+export type ViewId = "home" | "unibox" | "companies" | "discovery" | "contacts" | "segments" | "sequences" | "products" | "knowledge" | "settings";
 export const APP_NAV: { id: ViewId; label: string; icon: IconName; count?: string; keys: string }[] = [
-  { id: "unibox", label: "Unibox", icon: "inbox", count: "7", keys: "G I" },
+  { id: "home", label: "Home", icon: "home", keys: "G H" },
+  { id: "sequences", label: "Runs", icon: "seq", keys: "G Q" },
+  { id: "unibox", label: "Conversations", icon: "inbox", keys: "G I" },
   { id: "companies", label: "Companies", icon: "building", keys: "G C" },
-  { id: "discovery", label: "Discovery", icon: "globe", keys: "G D" },
   { id: "contacts", label: "Contacts", icon: "users", keys: "G P" },
-  { id: "segments", label: "Segments", icon: "layers", keys: "G S" },
-  { id: "sequences", label: "Sequences", icon: "seq", keys: "G Q" },
-  { id: "products", label: "Products", icon: "box", keys: "G R" },
-  { id: "knowledge", label: "Knowledge base", icon: "book", keys: "G K" },
+  { id: "knowledge", label: "Knowledge", icon: "book", keys: "G K" },
   { id: "settings", label: "Settings", icon: "gear", keys: "G ," },
 ];
 export const SAVED_SEGMENTS: [string, number][] = [["F&B · East Africa", 13], ["Logistics · Fit > 70", 12], ["Replied, no meeting", 5]];
+
+const OFF_NAV: Partial<Record<ViewId, string>> = { discovery: "Discovery", segments: "Segments", products: "Products" };
+export function viewLabel(view: ViewId): string {
+  return APP_NAV.find((item) => item.id === view)?.label ?? OFF_NAV[view] ?? "Corral";
+}
 
 /**
  * The signed-in person and workspace. `undefined` renders Bau's sample person (styleguide and
@@ -57,7 +60,7 @@ export function WorkspaceSwitcher({ collapsed, defaultOpen, account, onSignOut }
       ...workspaces,
       "separator",
       { label: "Workspace settings", icon: "gear", onSelect: () => router.push(appPath("settings", { tab: "workspace" })) },
-      { label: "Invite teammates", icon: "users", onSelect: () => router.push("/onboarding?step=5") },
+      { label: "Invite teammates", icon: "users", onSelect: () => router.push("/onboarding?step=4") },
       { label: "Create a workspace", icon: "plus", onSelect: () => router.push("/onboarding") },
       "separator",
       { label: "Sign out", icon: "logout", onSelect: signOut },
@@ -70,9 +73,9 @@ export function WorkspaceSwitcher({ collapsed, defaultOpen, account, onSignOut }
 }
 
 /* ------------------------------------------------------------ Side nav */
-function NavRow({ icon, label, count, active, collapsed, onClick, kbd, dot }: { icon?: IconName; label: string; count?: string; active?: boolean; collapsed?: boolean; onClick?: () => void; kbd?: string; dot?: boolean }) {
+function NavRow({ icon, label, count, active, collapsed, onClick, kbd, dot, ask }: { icon?: IconName; label: string; count?: string; active?: boolean; collapsed?: boolean; onClick?: () => void; kbd?: string; dot?: boolean; ask?: boolean }) {
   const b = (
-    <button type="button" className={cx("c-nav", active && "is-active")} aria-current={active ? "page" : undefined} onClick={onClick} aria-label={collapsed ? label : undefined}>
+    <button type="button" className={cx("c-nav", ask && "c-nav--ask", active && "is-active")} aria-current={active ? "page" : undefined} onClick={onClick} aria-label={collapsed ? label : undefined}>
       <span className="c-nav__ic">{icon && <Icon name={icon} />}<span className="c-nav__t">{label}</span></span>
       {kbd ? <Kbd>{kbd}</Kbd> : count && <span className="c-count">{count}</span>}
       {dot && <span className="c-nav__dot" />}
@@ -109,20 +112,19 @@ export function AccountRow({ account, collapsed, ...rest }: { account?: ShellAcc
   );
 }
 
-/** The sidebar's mailbox-pool summary (M6). Omit for the sample numbers. */
+/** The sidebar's mailbox-pool summary (M6). The home shell shows the trial card instead. */
 export type ShellPool = { sent: number; cap: number; mailboxes: number; attention: number };
-const SAMPLE_POOL: ShellPool = { sent: 184, cap: 210, mailboxes: 6, attention: 0 };
-function PoolWidget({ pool = SAMPLE_POOL, onPool }: { pool?: ShellPool; onPool?: () => void }) {
-  const on = pool.cap ? Math.round((pool.sent / pool.cap) * 21) : 0;
-  const body = <>
-    <div className="c-pool__top"><span className="c-strong">Mailbox pool</span><span className="c-faint">{pool.sent} / {pool.cap} today</span></div>
-    <span className="c-pool__bar" aria-hidden="true">{Array.from({ length: 21 }, (_, i) => <i key={i} className={i < on ? "on" : undefined} />)}</span>
-    {pool.attention > 0 ? <span className="c-pool__warn">{pool.mailboxes} mailboxes · {pool.attention} need you</span> : <span className="c-faint">{pool.mailboxes} mailboxes · all warm</span>}
-  </>;
-  return onPool ? <button type="button" className="c-pool c-pool--btn" title="Mailbox pool" onClick={onPool}>{body}</button> : <div className="c-pool" title="Mailbox pool">{body}</div>;
+function TrialCard({ sample, onClick }: { sample?: boolean; onClick?: () => void }) {
+  return (
+    <button type="button" className="c-trial" onClick={onClick}>
+      <span className="c-trial__top"><b>Trial</b><span>{sample ? "7 days left" : "Billing"}</span></span>
+      <span className="c-trial__line">{sample ? "Ends Nov 16, 2026. No card needed." : "Plans and payment."}</span>
+      {sample && <span className="c-trial__meter" aria-hidden="true"><i style={{ width: "8%" }} /></span>}
+    </button>
+  );
 }
 
-export function SideNav({ active, onNavigate, collapsed, onSearch, segment, onSegment, account, onSignOut, pool, onPool, counts, segments = SAVED_SEGMENTS }: {
+export function SideNav({ active, onNavigate, collapsed, onSearch, segment, onSegment, account, onSignOut, onPool, counts, segments = SAVED_SEGMENTS }: {
   active: ViewId; onNavigate?: (v: ViewId) => void; collapsed?: boolean; onSearch?: () => void; segment?: string; onSegment?: (s: string) => void;
   account?: ShellAccountProp; onSignOut?: () => void; pool?: ShellPool; onPool?: () => void;
   /** Live nav counts (M7: Unibox = threads that need you); omitted views keep the sample count. */ counts?: Partial<Record<ViewId, string>>;
@@ -140,11 +142,11 @@ export function SideNav({ active, onNavigate, collapsed, onSearch, segment, onSe
     <nav className={cx("c-side c-side--app", collapsed && "is-collapsed")} aria-label="Primary">
       <div className="c-side__head"><WorkspaceSwitcher collapsed={collapsed} account={account} onSignOut={signOut} /></div>
       <div className="c-side__scroll">
-        <NavRow icon="search" label="Search" kbd="⌘K" collapsed={collapsed} onClick={onSearch} />
+        <NavRow icon="search" label="Ask Corral" kbd="⌘K" collapsed={collapsed} onClick={onSearch} ask />
         <div className="c-side__gap" />
         {top.map((n) => { const count = counts?.[n.id] ?? n.count; return <NavRow key={n.id} icon={n.icon} label={n.label} count={offline ? undefined : count} dot={collapsed && !offline && !!count} active={active === n.id && !(n.id === "segments" && segment)} collapsed={collapsed} onClick={() => onNavigate?.(n.id)} />; })}
         {!collapsed && segments.length > 0 && <>
-          <div className="c-side__label">Saved segments</div>
+          <div className="c-side__label">Saved views</div>
           {segments.map(([s, n]) => (
             <button type="button" key={s} className={cx("c-nav c-nav--seg", segment === s && active === "segments" && "is-active")} onClick={() => onSegment?.(s)}>
               <span className="c-nav__ic"><span className="c-nav__hash" />{s}</span>{!offline && <span className="c-count">{n}</span>}</button>
@@ -152,7 +154,7 @@ export function SideNav({ active, onNavigate, collapsed, onSearch, segment, onSe
         </>}
       </div>
       <div className="c-side__foot">
-      {!collapsed && !offline && <PoolWidget pool={pool} onPool={onPool} />}
+      {!collapsed && !offline && <TrialCard sample={account === undefined} onClick={onPool} />}
       <NavRow icon={settings.icon} label={settings.label} active={active === "settings"} collapsed={collapsed} onClick={() => onNavigate?.("settings")} />
       <DropdownMenu side="top" width={232} label="Account" items={[
         ...(heading ? [{ heading }] : []),
@@ -218,7 +220,7 @@ export function AppShell({ active, onNavigate, crumbs, actions, children, collap
   }, [hotkeys, collapsed, setCollapsed]);
   const go = (v: ViewId) => { onNavigate?.(v); setDrawer(false); };
   return (
-    <div className={cx("c-shellbox", frame === "viewport" && "c-shellbox--viewport", className)}>
+    <div className={cx("c-shellbox c-app", frame === "viewport" && "c-shellbox--viewport", className)}>
       <div className={cx("c-shell c-app", collapsed && "is-collapsed", drawer && "is-drawer")}>
         <div className="c-shell__side">
           <SideNav active={active} onNavigate={go} collapsed={collapsed && !drawer} onSearch={() => { setDrawer(false); onSearch?.(); }} segment={segment} onSegment={(s) => { onSegment?.(s); setDrawer(false); }} account={account} onSignOut={onSignOut} pool={pool} onPool={onPool ? () => { onPool(); setDrawer(false); } : undefined} counts={counts} segments={segments} />

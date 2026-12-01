@@ -242,7 +242,7 @@ export function LeadsView({ view, state, segment, importOpen, onImportOpenChange
       return;
     }
     if (seg) { setRules(draft.rules); setMatch(draft.match); toast({ tone: "success", icon: "layers", children: `Saved ${seg}`, meta: `${f(filterLeads(rows, draft.rules, draft.match).length)} companies match` }); }
-    else toast({ tone: "success", icon: "layers", children: `Saved segment “${draft.name}”`, meta: "in the sidebar under Saved segments" });
+    else toast({ tone: "success", icon: "layers", children: `Saved segment “${draft.name}”`, meta: "in the sidebar under Saved views" });
     setDraft(null); onBuilderOpenChange(false);
   };
   const applyDraftAsFilters = () => { if (draft) { setRules(draft.rules.filter((r) => r)); setMatch(draft.match); } };

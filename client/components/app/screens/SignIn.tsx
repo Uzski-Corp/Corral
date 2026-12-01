@@ -1,16 +1,14 @@
 "use client";
-/* Sign-in: the one brand moment inside the product. Form in the app language on the left;
-   the landing's sunlit reef on the right with the landing's agent card floating in the water. */
+/* Sign-in, from Desktop · Sign in on the Doop app flow. Faculty Glyphic title, underline field,
+   ink pill, Google as a link. The reef sits in the right pane with nothing over it. */
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/lib/marketing/site";
 import { useRouter } from "next/navigation";
+import { editorialFont } from "@/components/marketing/landing-v/editorial-font";
 import { Button, cx } from "../primitives";
-import { HeroAgent } from "@/components/marketing/landing-v/Visuals";
-import "@/components/marketing/landing-v/landing-v.css";
 import { GoogleG, Icon, Mark } from "../icons";
-import { FormField, TextInput } from "../Form";
 import { Banner, Spinner } from "../States";
 import { statusUrl } from "@/lib/config";
 import { CODE_TTL_MINUTES, RESEND_COOLDOWN_SECONDS, RESEND_PER_MINUTE, formatCountdown, isCompleteCode, reviewVerify, type CodeSendResult, type CodeVerifyResult } from "@/lib/auth/code";
@@ -182,86 +180,85 @@ export function SignIn({ initial = "default", actions }: { initial?: SignInState
   const dead = check === "expired" || check === "attempts" || check === "failed";
 
   return (
-    <div className="s-auth c-app">
+    <div className={cx("s-auth c-app", editorialFont.variable)}>
       <section className="s-auth__form">
-        <Link href="/" className="s-auth__brand"><Mark size={20} /><span>Corral</span></Link>
+        <header className="s-auth__top">
+          <Link href="/" className="s-auth__brand"><Mark size={20} /><span>Corral</span></Link>
+        </header>
         <div className="s-auth__box">
           {state === "unavailable" ? (
             <div className="s-auth__sent s-auth__down" role="alert">
-              <span className="s-auth__icon s-auth__icon--caution"><Icon name="alert" size={18} /></span>
-              <h1>Sign-in is down for a moment</h1>
-              <p>Our sign-in provider isn’t responding, so we can’t open Google or send sign-in codes right now. Your account and workspace are fine.</p>
-              <div className="s-auth__row">
-                <Button variant="primary" size="lg" onClick={retryProvider} disabled={checking}>{checking ? <><Spinner />Checking…</> : <><Icon name="refresh" />Try again</>}</Button>
-                <a className="c-btn c-btn--lg" href={statusUrl()}>Status page</a>
+              <div className="s-auth__crumb">01 / Sign in</div>
+              <h1>Sign-in is<br />down for a moment</h1>
+              <p className="s-auth__lede">Our sign-in provider isn’t responding, so we can’t open Google or send sign-in codes right now. Your account and workspace are fine.</p>
+              <div className="s-auth__fields">
+                <Button variant="ink" size="lg" className="s-auth__go" onClick={retryProvider} disabled={checking}>{checking ? <><Spinner />Checking…</> : <>Try again<Icon name="arrow" size={15} /></>}</Button>
+                <a className="s-auth__google" href={statusUrl()}>Status page</a>
+                <p className="s-auth__small">Already signed in on this browser? Your session still works: <Link href="/app">open Corral</Link>.</p>
               </div>
-              <div className="s-auth__hr" />
-              <p className="s-auth__small">Already signed in on this browser? Your session still works: <Link href="/app">open Corral</Link>.</p>
-              <p className="s-auth__small">Email codes go through the same provider, so they’re paused too. Most outages clear within a few minutes.</p>
             </div>
           ) : state === "sent" ? (
             <div className="s-auth__sent s-auth__code">
-              <span className="s-auth__icon"><Icon name="mail" size={18} /></span>
-              <h1>Check your email</h1>
-              <p>We sent a six-digit code to <span className="c-strong">{email}</span>. Enter it below; it expires in {CODE_TTL_MINUTES} minutes.</p>
+              <div className="s-auth__crumb">02 / Check your email</div>
+              <h1>Check<br />your email</h1>
+              <p className="s-auth__lede">We sent a six-digit code to <span className="c-strong">{email}</span>. It expires in {CODE_TTL_MINUTES} minutes.</p>
               {notice === "resent" && <Banner tone="success" title="New code sent">Use the code in the newest email. It expires in {CODE_TTL_MINUTES} minutes.</Banner>}
               {notice === "limited" && <Banner tone="caution" icon="clock" title="Too many codes asked for">
                 You can ask for {RESEND_PER_MINUTE} codes a minute. The last code we sent still works, or send another in <span className="c-strong c-num">{formatCountdown(wait)}</span>.</Banner>}
               {notice === "send-failed" && <Banner tone="error" title="Couldn’t send a new code">Check your connection, then try again. The last code we sent still works.</Banner>}
               <form className="s-code__form" noValidate onSubmit={(e) => { e.preventDefault(); void verify(code); }}>
-                <div className="s-code__top"><label htmlFor={`${ids}-code`}>Sign-in code</label>{check === "verifying" && <span className="s-code__busy" role="status"><Spinner size={12} />Checking…</span>}</div>
+                <div className="s-code__top"><label className="s-auth__sr" htmlFor={`${ids}-code`}>Sign-in code</label>{check === "verifying" && <span className="s-code__busy" role="status"><Spinner size={12} />Checking…</span>}</div>
                 <CodeInput ref={codeRef} id={`${ids}-code`} value={code} onChange={(v) => { setCode(v); if (check === "wrong" || check === "network") setCheck("idle"); }}
                   onComplete={(v) => void verify(v)} invalid={bad} disabled={dead} busy={check === "verifying"} locked={limited}
                   describedBy={`${ids}-code-m`} autoFocus />
-                <span id={`${ids}-code-m`} className={cx("c-field__hint", bad && "is-error", limited && "is-caution")} role={bad ? "alert" : limited ? "status" : undefined}>
-                  {bad ? <><Icon name="alert" size={12} />{codeMsg}</>
-                    : limited ? <><Icon name="clock" size={12} />Too many tries for now. You can try again in {formatCountdown(verifyWait)}.</>
+                <span id={`${ids}-code-m`} className={cx("s-auth__hint", bad && "is-error", limited && "is-caution")} role={bad ? "alert" : limited ? "status" : undefined}>
+                  {bad ? codeMsg
+                    : limited ? `Too many tries for now. You can try again in ${formatCountdown(verifyWait)}.`
                     : "From Corral. Paste it whole, or type it."}</span>
                 {dead
-                  ? <Button variant="primary" size="lg" className="s-auth__wide" onClick={() => void resendNow()} disabled={resending}>{resending ? <><Spinner />Sending…</> : "Send a new code"}</Button>
-                  : <Button type="submit" variant="primary" size="lg" className="s-auth__wide" disabled={!isCompleteCode(code) || check === "verifying" || limited}>{check === "verifying" ? <><Spinner />Checking code…</> : "Continue"}</Button>}
+                  ? <Button variant="ink" size="lg" className="s-auth__go" onClick={() => void resendNow()} disabled={resending}>{resending ? <><Spinner />Sending…</> : <>Send a new code<Icon name="arrow" size={15} /></>}</Button>
+                  : <Button type="submit" variant="ink" size="lg" className="s-auth__go" disabled={!isCompleteCode(code) || check === "verifying" || limited}>{check === "verifying" ? <><Spinner />Checking code…</> : <>Continue<Icon name="arrow" size={15} /></>}</Button>}
+                <div className="s-auth__codefoot">
+                  {!dead && <span aria-live="polite">{resending ? "Sending…" : wait > 0 ? <>send a new code in <span className="c-strong c-num">{formatCountdown(wait)}</span></> : <button type="button" className="s-auth__quiet" onClick={() => void resend()}>send a new code</button>}</span>}
+                  <button type="button" className="s-auth__quiet" onClick={differentEmail}>Use a different email</button>
+                </div>
               </form>
-              <div className="s-auth__row s-auth__row--quiet">
-                <a className="c-btn" href="https://mail.google.com" target="_blank" rel="noreferrer"><GoogleG size={14} />Open Gmail</a>
-                <a className="c-btn" href="https://outlook.office.com/mail" target="_blank" rel="noreferrer"><Icon name="mail" />Open Outlook</a>
-              </div>
-              <div className="s-auth__hr" />
-              {!dead && <p className="s-auth__small" aria-live="polite">Nothing after a minute? Check spam, or {resending
-                ? <span className="c-strong">sending…</span>
-                : wait > 0 ? <span>send a new code in <span className="c-strong c-num">{formatCountdown(wait)}</span></span>
-                : <button type="button" className="s-link" onClick={() => void resend()}>send a new code</button>}.</p>}
-              <button type="button" className="s-link" onClick={differentEmail}>Use a different email</button>
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
-              <h1>Sign in to Corral</h1>
-              <p className="s-auth__lede">Use your work email. We email you a six-digit code instead of asking for a password.</p>
+              <div className="s-auth__crumb">01 / Sign in</div>
+              <h1>Sign in<br />to Corral</h1>
+              <p className="s-auth__lede">We’ll email you a 6-digit code.</p>
               {expired && <Banner tone="error" title="That sign-in didn’t finish">It may have timed out or been opened twice. Start again below; it only takes a minute.</Banner>}
               {sendFailed && <Banner tone="error" title="Couldn’t send your code">Check your connection, then try again. Nothing was sent.</Banner>}
               {cancelled && <Banner tone="info" icon="back" title="You cancelled at Google">No problem, nothing was shared with Corral. Try Google again, or use your work email instead.</Banner>}
-              <Button size="lg" className="s-auth__wide" disabled={google} onClick={startGoogle}>{google ? <Spinner /> : <GoogleG />}{google ? "Opening Google…" : cancelled ? "Try Google again" : "Continue with Google"}</Button>
-              <div className="s-auth__or"><span>or</span></div>
-              <FormField label="Work email"
-                error={state === "invalid" ? `That doesn’t look like a full address. Try something like tomas@coldtrace.io.` : undefined}
-                help={PERSONAL.includes(domain) ? `${domain} works, but Corral learns about your company from your email domain. Use your work address if you have one.`
-                  : prevEmail ? `We’ll send a new code to this address. The code sent to ${prevEmail} won’t work for it.` : undefined}>
-                <TextInput type="email" autoComplete="email" placeholder="you@company.com" value={email} icon="mail"
-                  onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("default"); }} autoFocus={!onCode} onFocus={prevEmail ? (e) => e.currentTarget.select() : undefined} />
-              </FormField>
-              <Button type="submit" variant="primary" size="lg" className="s-auth__wide" disabled={state === "sending"}>
-                {state === "sending" ? <><Spinner />Sending code…</> : "Email me a code"}</Button>
-              <p className="s-auth__small">New to Corral? Signing in with a new work email creates your workspace. By continuing you agree to the <Link href={ROUTES.terms}>Terms</Link> and <Link href={ROUTES.privacy}>Privacy Policy</Link>.</p>
+              <div className="s-auth__fields">
+                <label className="s-auth__field">
+                  <span className="s-auth__label">Work email</span>
+                  <input className={cx("s-auth__line", state === "invalid" && "is-bad")} type="email" autoComplete="email" placeholder="you@company.com" value={email}
+                    aria-invalid={state === "invalid" || undefined} aria-describedby={state === "invalid" ? `${ids}-email` : undefined}
+                    onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("default"); }} autoFocus={!onCode} onFocus={prevEmail ? (e) => e.currentTarget.select() : undefined} />
+                </label>
+                {state === "invalid" && <p id={`${ids}-email`} className="s-auth__hint is-error" role="alert">That doesn’t look like a full address. Try something like tomas@coldtrace.io.</p>}
+                {PERSONAL.includes(domain) && <p className="s-auth__hint">{domain} works, but Corral learns about your company from your email domain. Use your work address if you have one.</p>}
+                {prevEmail && !PERSONAL.includes(domain) && <p className="s-auth__hint">We’ll send a new code to this address. The code sent to {prevEmail} won’t work for it.</p>}
+                <Button type="submit" variant="ink" size="lg" className="s-auth__go" disabled={state === "sending"}>
+                  {state === "sending" ? <><Spinner />Sending code…</> : <>Email me a code<Icon name="arrow" size={15} /></>}
+                </Button>
+                <button type="button" className="s-auth__google" disabled={google} onClick={startGoogle}>{google ? <Spinner /> : <GoogleG size={14} />}{google ? "Opening Google…" : cancelled ? "Try Google again" : "Continue with Google"}</button>
+              </div>
             </form>
           )}
         </div>
-        <footer className="s-auth__foot"><span>© 2026 Corral</span><span>Made in Nairobi</span><a href={statusUrl()}>Status</a></footer>
+        <footer className="s-auth__foot">
+          <Link href={ROUTES.terms}>Terms</Link>
+          <Link href={ROUTES.privacy}>Privacy</Link>
+          <Link href={ROUTES.security}>Security</Link>
+        </footer>
       </section>
 
-      <aside className="s-auth__art" aria-label="Corral">
-        <Image src="/corral/hero-sunlit-reef.png" alt="" fill priority sizes="(max-width: 900px) 100vw, 60vw" className="s-auth__img" />
-        <p className="s-auth__line"></p>
-        <div className="s-auth__card" aria-hidden="true"><HeroAgent /></div>
-        <span className="s-auth__credit">Sample content</span>
+      <aside className="s-auth__art" aria-label="Sunlit reef">
+        <Image src="/corral/hero-sunlit-reef.png" alt="" fill priority sizes="(max-width: 900px) 100vw, 55vw" className="s-auth__img" />
       </aside>
     </div>
   );

@@ -21,21 +21,22 @@ test.describe("route protection", () => {
   });
 
   test("public pages stay public", async ({ page }) => {
-    for (const path of ["/sign-in", "/styleguide", "/"]) {
+    for (const path of ["/sign-in", "/styleguide"]) {
       await page.goto(path);
       await expect(page).toHaveURL(`${WEB}${path}`);
     }
+    await page.goto("/");
+    await expect(page).toHaveURL(`${WEB}/sign-in`);
   });
 
-  test("a signed-in user can browse / (the landing) and still opens the app directly", async ({ page, mockApi, onboarded }) => {
+  test("a signed-in user opening / goes to the app", async ({ page, mockApi, onboarded }) => {
     void mockApi;
     await onboarded();
     await page.goto("/sign-in");
     await signInWithGoogle(page);
     await expect(page).toHaveURL(`${WEB}/app`);
     await page.goto("/");
-    await expect(page).toHaveURL(`${WEB}/`);
-    await expect(page.getByRole("heading", { level: 1, name: /Find companies that need what you sell/ })).toBeVisible();
+    await expect(page).toHaveURL(`${WEB}/app`);
     await page.goto("/app");
     await expect(page.getByRole("button", { name: "Account" })).toContainText("Wanjiru Mwangi");
   });
@@ -62,7 +63,7 @@ test.describe("sign-in", () => {
     await page.goto("/sign-in");
     await signInWithGoogle(page);
     await expect(page).toHaveURL(`${WEB}/onboarding`);
-    await expect(page.getByText("Step 1 of 5")).toBeVisible();
+    await expect(page.getByText("Step 1 of 4")).toBeVisible();
     await page.getByRole("button", { name: "Save and exit" }).click();
     await expect(page).toHaveURL(`${WEB}/app`);
     await expect(page.getByRole("button", { name: "Account" })).toContainText("Wanjiru Mwangi");

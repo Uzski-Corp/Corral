@@ -1,6 +1,5 @@
-import { AppSkeleton } from "@/components/app/States";
-
-/** /app while the page and the session load (M10): the shell's outline, the Unibox list in skeleton rows. */
+/** Empty on purpose. The shell lives in the layout and must stay on screen while
+ *  the next route's payload arrives. A skeleton here used to replace the sidebar. */
 export default function Loading() {
-  return <div className="c-app"><AppSkeleton /></div>;
+  return null;
 }

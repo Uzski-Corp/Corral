@@ -29,7 +29,7 @@ test("onboarding and app shell", async ({ page, mockApi }) => {
   void mockApi;
   await page.goto("/sign-in");
   await signInWithGoogle(page);
-  await expect(page.getByText("Step 1 of 5")).toBeVisible();
+  await expect(page.getByText("Step 1 of 4")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("onboarding-step-1.png");
   await page.getByRole("button", { name: "Save and exit" }).click();

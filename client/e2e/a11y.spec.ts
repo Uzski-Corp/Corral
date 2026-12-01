@@ -32,7 +32,7 @@ for (const { name, viewport } of WIDTHS) {
       void mockApi;
       await page.goto("/sign-in");
       await signInWithGoogle(page);
-      await expect(page.getByText("Step 1 of 5")).toBeVisible();
+      await expect(page.getByText("Step 1 of 4")).toBeVisible();
       expect(await audit(page)).toEqual([]);
       await page.getByRole("button", { name: "Save and exit" }).click();
       await expect(page.getByRole("button", { name: "Account" })).toContainText("Wanjiru Mwangi");

@@ -6,7 +6,7 @@ import { SecurityPage } from "@/components/marketing/site/Security";
 
 export const metadata: Metadata = {
   title: "Security",
-  description: "How Corral handles sign-in, workspace isolation, product knowledge and drafts.",
+  description: "Corral keeps each workspace's data separate and limits what automated systems can send in your name.",
   alternates: { canonical: ROUTES.security },
   openGraph: openGraphFor(ROUTES.security),
 };

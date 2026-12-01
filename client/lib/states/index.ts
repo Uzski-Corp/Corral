@@ -81,7 +81,7 @@ export const SURFACES: Surface[] = [
 
 /** Route-level states: Next's loading.tsx / error.tsx / not-found.tsx / global-error.tsx (M10). */
 export const ROUTE_STATES: { file: string; kind: StateKind; what: string }[] = [
-  { file: "app/app/loading.tsx", kind: "loading", what: "The app shell outline (AppSkeleton) while /app streams in." },
+  { file: "app/app/loading.tsx", kind: "loading", what: "Empty. The shell stays mounted in the /app layout, so a sidenav click does not swap it for AppSkeleton. The first paint still uses AppSkeleton until that shell is ready." },
   { file: "app/app/error.tsx", kind: "error", what: "A view threw: the shell’s ErrorState, Try again and Go to the Unibox, with the digest." },
   { file: "app/error.tsx", kind: "error", what: "A marketing page threw: the site nav and footer stay, Try again." },
   { file: "app/global-error.tsx", kind: "error", what: "The root layout threw: plain HTML, no tokens, one Try again." },

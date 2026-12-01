@@ -17,18 +17,14 @@ describe("decide", () => {
   });
 
   it("leaves public routes alone", () => {
-    for (const pathname of ["/", "/sign-in", "/styleguide", "/fenceline"]) expect(run({ pathname })).toEqual({ type: "next" });
-    expect(run({ pathname: "/", returnTo: "/app" })).toEqual({ type: "next" });
+    for (const pathname of ["/sign-in", "/styleguide", "/fenceline"]) expect(run({ pathname })).toEqual({ type: "next" });
   });
 
-  it("/ is the public home page (ENG-87): never sent to sign-in, and only a post-login landing is redirected", () => {
-    // Signed out, with or without a stale return cookie: the landing, never sign-in.
-    expect(run({ pathname: "/" })).toEqual({ type: "next" });
-    expect(run({ pathname: "/", returnTo: "/app/companies" })).toEqual({ type: "next" });
-    // Signed in and just browsing (no return cookie): the landing too.
-    expect(run({ pathname: "/", hasSession: true, onboarded: true })).toEqual({ type: "next" });
-    expect(run({ pathname: "/", hasSession: true, onboarded: false })).toEqual({ type: "next" });
-    // Signed in and arriving from the API callback (return cookie set): on to the app, as before.
+  it("/ is not a page: signed out goes to sign-in, signed in goes to the app", () => {
+    expect(run({ pathname: "/" })).toEqual(to("/sign-in"));
+    expect(run({ pathname: "/", returnTo: "/app/companies" })).toEqual(to("/sign-in"));
+    expect(run({ pathname: "/", hasSession: true, onboarded: true })).toEqual(to("/app"));
+    expect(run({ pathname: "/", hasSession: true, onboarded: false })).toEqual(to("/onboarding"));
     expect(run({ pathname: "/", hasSession: true, onboarded: true, returnTo: "/app" })).toEqual(to("/app", true));
   });
 
@@ -46,6 +42,6 @@ describe("decide", () => {
 
   it("lets signed-in, onboarded users through", () => {
     expect(run({ hasSession: true, onboarded: true, pathname: "/app" })).toEqual({ type: "next" });
-    expect(run({ hasSession: true, onboarded: true, pathname: "/" })).toEqual({ type: "next" });
+    expect(run({ hasSession: true, onboarded: true, pathname: "/" })).toEqual(to("/app"));
   });
 });

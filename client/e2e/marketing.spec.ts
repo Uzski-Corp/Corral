@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
  * JSON-LD, theme-color and the web app manifest.
  */
 const SHARED = ["/pricing", "/security", "/mcp", "/changelog"] as const;
-const OG = ["/", "/fenceline", ...SHARED] as const;
+const OG = ["/fenceline", ...SHARED] as const;
 const LEGAL = ["/legal/terms", "/legal/privacy", "/legal/dpa"] as const;
 
 /** A meta tag's content, or null when the page doesn't have it (no waiting). */
@@ -15,23 +15,12 @@ async function meta(page: import("@playwright/test").Page, attr: "name" | "prope
   return (await tag.count()) ? tag.first().getAttribute("content") : null;
 }
 
-test.describe("/ is the editorial landing", () => {
-  test("signed out, / serves the landing with no redirect", async ({ page }) => {
+test.describe("/ is sign-in", () => {
+  test("signed out, / goes to sign-in", async ({ page }) => {
     const res = await page.goto("/");
     expect(res?.status()).toBe(200);
-    expect(res?.request().redirectedFrom()).toBeNull();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Find companies that need what you sell." })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/sign-in");
-    await expect(page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Sign in" })).toHaveCount(0);
-    await expect(page.locator(".ed-footer").getByRole("link", { name: "Sign in" })).toHaveCount(0);
-  });
-
-  test("home starts at sign-in, with no waitlist and no variant picker", async ({ request }) => {
-    const html = await (await request.get("/")).text();
-    expect(html).not.toContain("/api/waitlist");
-    expect(html).not.toContain("proto-picker");
-    expect(html).toContain('href="/sign-in"');
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page.getByRole("heading", { name: "Sign in to Corral" })).toBeVisible();
   });
 
   test("the design index moved to /styleguide/landings, out of search", async ({ page, request }) => {
@@ -56,13 +45,10 @@ test.describe("marketing site", () => {
     }
   });
 
-  test("the landings keep their absolute titles; / is the Agent landing", async ({ page }) => {
-    await page.goto("/");
-    await expect(page).toHaveTitle("Corral · Find companies that need what you sell");
-    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toMatch(/^https?:\/\/[^/]+\/?$/);
+  test("fenceline keeps its absolute title", async ({ page }) => {
     // /open-range was removed (ENG-87): the 404, not a copy or a redirect.
     expect((await page.goto("/open-range"))?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1, name: "This page swam off." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "This page isn't here." })).toBeVisible();
     await page.goto("/fenceline");
     await expect(page).toHaveTitle("Corral · Gather the few who fit.");
     // Open Range is home (ENG-87): Fenceline stays live, out of search (HANDOFF §18).
@@ -110,16 +96,14 @@ test.describe("marketing site", () => {
     for (const p of ["/sign-in", "/open-range", "/fenceline", "/styleguide", ...LEGAL]) expect(body).not.toContain(`${p}</loc>`);
   });
 
-  test("the shared pages send every call to action to the waitlist, tagged site", async ({ page }) => {
-    for (const path of SHARED) {
-      await page.goto(path);
-      await expect(page.locator("#join form input[name=source]")).toHaveValue("site");
-      for (const l of await page.getByRole("link", { name: "Join the waitlist" }).all()) await expect(l).toHaveAttribute("href", "#join");
-    }
+  test("pricing sends every call to action to the waitlist, tagged site", async ({ page }) => {
+    await page.goto("/pricing");
+    await expect(page.locator("#join form input[name=source]")).toHaveValue("site");
+    for (const l of await page.getByRole("link", { name: "Join the waitlist" }).all()) await expect(l).toHaveAttribute("href", "#join");
   });
 
   test("the site nav reaches every shared page", async ({ page }) => {
-    await page.goto("/changelog");
+    await page.goto("/pricing");
     for (const [label, path] of [["Pricing", "/pricing"], ["Security", "/security"], ["MCP", "/mcp"], ["Changelog", "/changelog"]] as const) {
       await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
@@ -147,12 +131,12 @@ test.describe("search and share metadata", () => {
   });
 
   test("the twitter card has no invented handle", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/pricing");
     expect(await meta(page, "name", "twitter:site")).toBeNull();
     expect(await meta(page, "name", "twitter:creator")).toBeNull();
   });
 
-  test("/ and /pricing carry JSON-LD that parses, with no ratings or reviews", async ({ request }) => {
+  test("/pricing carries JSON-LD that parses, with no ratings or reviews", async ({ request }) => {
     const ld = async (path: string) => {
       const html = await (await request.get(path)).text();
       const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -160,14 +144,13 @@ test.describe("search and share metadata", () => {
       expect(JSON.stringify(blocks)).not.toMatch(/"(aggregateRating|review|reviews)"/);
       return blocks[0]["@graph"].map((t: { "@type": string }) => t["@type"]);
     };
-    expect(await ld("/")).toEqual(["Organization", "WebSite", "SoftwareApplication"]);
     expect(await ld("/pricing")).toEqual(["FAQPage"]);
   });
 
   test("theme-color follows the colour scheme, and the manifest and its icons are served", async ({ page, request }) => {
     await page.goto("/pricing");
     const colours = await page.locator('meta[name="theme-color"]').evaluateAll((els) => els.map((e) => [e.getAttribute("media"), e.getAttribute("content")]));
-    expect(colours).toEqual([["(prefers-color-scheme: light)", "#F9F9FA"], ["(prefers-color-scheme: dark)", "#1C1C1C"]]);
+    expect(colours).toEqual([["(prefers-color-scheme: light)", "#F9F9FA"], ["(prefers-color-scheme: dark)", "#201F1E"]]);
     const href = await page.locator('link[rel="manifest"]').getAttribute("href");
     expect(href).toBe("/manifest.webmanifest");
     const res = await request.get(href!);

@@ -41,8 +41,8 @@ export function proxy(request: NextRequest) {
 }
 
 /** Every page address: the app switch needs to see them all. Next's own files, /api and files with an extension
-    (public/ assets, robots.txt, sitemap.xml) never reach it. "/" is never gated by auth: it's matched for the API's
-    post-login callback, which always lands on FRONTEND_URL "/" (lib/auth/gate.ts). */
+    (public/ assets, robots.txt, sitemap.xml) never reach it. "/" is matched so the API callback, which lands on
+    FRONTEND_URL "/", can be sent to sign-in or the app (lib/auth/gate.ts). */
 export const config = {
   matcher: ["/((?!_next/|api/|.*\\..*).*)"],
 };

@@ -28,7 +28,7 @@ describe("WorkspaceSwitcher", () => {
     expect(screen.getByRole("button", { name: "Switch workspace" }).querySelector("img")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Switch workspace" }));
     await userEvent.click(screen.getByRole("menuitem", { name: /Invite teammates/ }));
-    expect(router.push).toHaveBeenCalledWith("/onboarding?step=5");
+    expect(router.push).toHaveBeenCalledWith("/onboarding?step=4");
   });
 
   it("renders the workspace logo in the switcher", () => {

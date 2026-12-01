@@ -59,7 +59,7 @@ export function AppScreen({ preview, ...props }: Omit<AppDemoProps, "account" | 
   }
   // A live session must resolve before mounting any data-dependent dashboard.
   if (session && session.status !== "review" && !data) {
-    if (sessionError) return <div className="c-shellbox c-shellbox--viewport"><SessionUnavailable {...sessionError} /></div>;
+    if (sessionError) return <div className="c-shellbox c-shellbox--viewport c-app"><SessionUnavailable {...sessionError} /></div>;
     return <AppSkeleton frame={props.frame} label="Loading your workspace" />;
   }
   return (

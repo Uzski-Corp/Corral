@@ -28,6 +28,9 @@
   --color-surface-sunken: #F5F5F4;  /* filter chips, hover, selected nav */
   --color-surface-selected: #F5F8FE;/* selected table row */
   --color-surface-inverse: #1C1C1C;
+  --color-surface-raised: #FCFCFC;  /* table heads, rails, dialog feet */
+  --color-surface-hover: #F0F0EE;
+  --color-surface-active: #EBEBE9;
 
   /* Lines */
   --color-border: #E7E7E5;
@@ -44,6 +47,12 @@
   --color-text-quaternary: #6A6A6A; /* timings, domains, placeholders 5.41:1 (4.53 on #EBEBE9) */
   --color-text-disabled: #A1A1A1;   /* disabled controls ONLY (WCAG-exempt). Never for readable text */
   --color-text-inverse: #FFFFFF;
+  --color-nav: #404040;             /* sidebar and menu rows */
+  --color-ink: #141414;             /* sign-in and onboarding display ink */
+  --color-ink-muted: #606064;
+  --color-ink-faint: #75757B;
+  --color-placeholder: #9A9AA0;
+  --color-line-control: #DDDDE0;
 
   /* Scrim behind dialogs, ⌘K and the mobile drawer */
   --color-scrim: rgb(28 28 28 / 0.22);
@@ -123,3 +132,58 @@
 
 html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 body { background: var(--color-canvas); color: var(--color-text); font-family: var(--font-sans); }
+
+/* App · Corral dark. Tokens from the dark frames (data-theme=dark): page #201F1E,
+   sidebar #252423, paper #2A2928. Scoped to .c-app so marketing pages keep their own colours. */
+@media (prefers-color-scheme: dark) {
+  html:has(.c-app) { background: #201F1E; color-scheme: dark; }
+  .c-app {
+    color-scheme: dark;
+    color: var(--color-text);
+    --color-canvas: #201F1E;
+    --color-surface-muted: #252423;
+    --color-surface-sunken: #2F2E2C;
+    --color-surface-selected: #22304F;
+    --color-surface-inverse: #3D3C39;
+    --color-surface-raised: #2A2928;
+    --color-surface-hover: #2F2E2C;
+    --color-surface-active: #33322F;
+    --color-border: #FFFFFF1C;
+    --color-border-subtle: #FFFFFF14;
+    --color-border-strong: #FFFFFF26;
+    --color-border-control: #8F8C87;
+    --color-line-control: #FFFFFF26;
+    --color-text: #F2F1EF;
+    --color-text-body: #D9D7D3;
+    --color-text-secondary: #D9D7D3;
+    --color-text-tertiary: #A8A5A0;
+    --color-text-quaternary: #8F8C87;
+    --color-text-disabled: #6F6C68;
+    --color-nav: #D9D7D3;
+    --color-ink: #F2F1EF;
+    --color-ink-muted: #A8A5A0;
+    --color-ink-faint: #8F8C87;
+    --color-placeholder: #8F8C87;
+    --color-scrim: rgb(0 0 0 / 0.55);
+    --color-action-hover: #3B74E0;
+    --color-action-subtle: #22304F;
+    --color-action-ring: rgb(125 160 250 / 0.35);
+    --color-action-2: #ECEBE8;
+    --color-action-2-hover: #F2F1EF;
+    --color-fit-on: #7DA0FA;
+    --color-fit-low: #8F8C87;
+    --color-fit-off: #FFFFFF26;
+    --color-positive-50: #1C3326; --color-positive-200: #2C5A3F; --color-positive-600: #5FD493;
+    --color-caution-50: #3A2723; --color-caution-200: #5C382E; --color-caution-600: #FFA085;
+    --color-negative-50: #3D1E25; --color-negative-200: #6E2C3A; --color-negative-600: #FF7F98;
+    --color-neutral-50: #2F2E2C; --color-neutral-200: #33322F; --color-neutral-600: #A8A5A0;
+    --color-info-50: #22304F; --color-info-200: #34497A; --color-info-600: #7DA0FA;
+    --color-referral-50: #2A2438; --color-referral-200: #4C3F6E; --color-referral-600: #C4B5FD;
+    --shadow-window: 0 40px 100px rgb(0 0 0 / 0.45), 0 0 0 1px #FFFFFF14;
+    --shadow-pop: 0 14px 36px rgb(0 0 0 / 0.4), 0 0 0 1px #FFFFFF14;
+    --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.5), 0 0 0 1px #FFFFFF1C;
+  }
+  .c-app .c-btn--ink { color: #201F1E; }
+  .c-app .c-btn--destructive { --c-button-emphasis: #BE123C; color: #fff; }
+  .c-app .h-chip { background: rgb(42 41 40 / .85); color: var(--color-text); }
+}

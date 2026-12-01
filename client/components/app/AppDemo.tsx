@@ -4,11 +4,11 @@
 import { DemoMailbox } from "./unibox/DemoMailbox";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LEADS, THREADS, type Lead, type Thread } from "./data";
 import { Avatar, Button, FitBar, Logo, Receipt, Receipts, Tag } from "./primitives";
 import { Icon } from "./icons";
-import { AppShell, APP_NAV, SAVED_SEGMENTS, type ShellAccountProp, type ViewId } from "./Shell";
+import { AppShell, APP_NAV, SAVED_SEGMENTS, viewLabel, type ShellAccountProp, type ViewId } from "./Shell";
 import { SegmentTable } from "./SegmentTable";
 import { CommandPalette, type Command } from "./CommandPalette";
 import { Dialog, DropdownMenu, Tooltip } from "./Overlays";
@@ -39,7 +39,8 @@ import type { WorkspaceInvite } from "@/lib/api/workspace";
 import { firstCallFrom, type ApiKey as ApiKeyRow, type Connection as ConnRow, type FirstCallCheck } from "./mcp/data";
 import type { SequenceReviewState } from "@/lib/sequences/state";
 import { poolSummary } from "@/lib/sequences/sequence";
-import { UniboxView, UNIBOX_TABS, needsYou } from "./unibox/UniboxView";
+import { UniboxView, UNIBOX_TABS, inTab, needsYou } from "./unibox/UniboxView";
+import { HomeView } from "./home/Home";
 import { UNIBOX_THREADS, seedFor as uniboxSeedFor, type UniboxTab } from "./unibox/data";
 import type { UniboxReviewState } from "@/lib/unibox/state";
 import { appPath, locationFromPath } from "@/lib/appPath";
@@ -247,7 +248,7 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
   const [adding, setAdding] = useState(false);
   const poolNow = poolSummary(pool);
   useEffect(() => {
-    if (!data || unibox || view !== "unibox") return;
+    if (!data || unibox || (view !== "unibox" && view !== "home")) return;
     const c = new AbortController();
     void data.inbox.list(undefined, c.signal).then((r) => {
       if (c.signal.aborted) return;
@@ -258,7 +259,7 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
     return () => c.abort();
   }, [data, unibox, view]);
   useEffect(() => {
-    if (!data || unibox || view !== "unibox") return;
+    if (!data || unibox || (view !== "unibox" && view !== "home")) return;
     let stopped = false;
     const timer = setInterval(() => {
       void data.inbox.list().then(r => { if (!stopped && r.ok) setThreadsState(r.value as Thread[]); });
@@ -484,25 +485,26 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
   }, [firstSegment, liveRoute, router]);
   const go = useCallback((v: ViewId) => place(v), [place]);
 
+  const nextPath = usePathname();
+  const firstSegmentRef = useRef(firstSegment);
+  firstSegmentRef.current = firstSegment;
+  // The shell stays mounted across /app routes. Follow the URL when Next commits
+  // a navigation (including back/forward). Clicks already call setView first.
   useEffect(() => {
-    if (!liveRoute) return;
-    const apply = () => {
-      const loc = locationFromPath(window.location.pathname);
-      setView(loc.view);
-      if (loc.view === "segments") setSegment(loc.segment ?? firstSegment);
-      if (loc.view === "settings") {
-        const tab = settingsTabOf(loc.tab);
-        setTabNow(tab);
-        if (tab) setSetSection(settingsTabLabel(tab));
-      }
-    };
-    window.addEventListener("popstate", apply);
-    return () => window.removeEventListener("popstate", apply);
-  }, [liveRoute, firstSegment]);
+    if (!liveRoute || !isAppPath(nextPath)) return;
+    const loc = locationFromPath(nextPath);
+    setView(loc.view);
+    if (loc.view === "segments") setSegment(loc.segment ?? firstSegmentRef.current);
+    if (loc.view === "settings") {
+      const tab = settingsTabOf(loc.tab);
+      setTabNow(tab);
+      if (tab) setSetSection(settingsTabLabel(tab));
+    }
+  }, [liveRoute, nextPath]);
 
   useEffect(() => {
     if (!liveRoute) return;
-    const name = APP_NAV.find((n) => n.id === view)!.label;
+    const name = viewLabel(view);
     document.title = `${name} · Corral`;
   }, [liveRoute, view]);
 
@@ -521,14 +523,14 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
     act: (id, label) => {
       if (id === "sidebar") setCollapsed((c) => !c);
       else if (id === "signout") signOut();
-      else if (id === "invite") router.push("/onboarding?step=5");
-      else if (id === "mailbox") router.push("/onboarding?step=4");
+      else if (id === "invite") router.push("/onboarding?step=4");
+      else if (id === "mailbox") { place("sequences"); setSeqTab("pool"); }
       else if (id === "product") { if (data) { place("products"); setAdding(true); } else router.push("/onboarding?step=2"); }
       else if (id === "segment") { place("companies"); toast({ icon: "layers", children: "Filters ready. Press S to save them as a segment." }); }
       else if (id === "find") { place("discovery"); setSetupOpen(true); }
       else toast({ icon: "mail", children: label, meta: data ? "This action is not available yet" : "sample action" });
     },
-  }, !data), [data, go, place, router, toast, signOut]);
+  }, !data), [data, go, place, router, toast, signOut, setSeqTab]);
 
   // Global keys: ⌘K and G-sequences. The Unibox handles its own keys (J K E 1–6 T R ⌘↵ …) in <UniboxView>.
   const gAt = useRef(0);
@@ -550,9 +552,10 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
     return () => window.removeEventListener("keydown", k);
   }, [hotkeys, palette, enroll, kbAdd, importOpen, setupOpen, go]);
 
-  const label = APP_NAV.find((n) => n.id === view)!.label;
+  const label = viewLabel(view);
   const ws = typeof account === "object" ? account.workspace : account === undefined ? "ColdTrace" : "Corral";
-  const crumbs = view === "unibox" ? [ws, "Unibox", UNIBOX_TABS.find((x) => x.id === tab)!.label]
+  const crumbs = view === "home" ? ["Home"]
+    : view === "unibox" ? [ws, "Conversations", UNIBOX_TABS.find((x) => x.id === tab)!.label]
     : view === "knowledge" ? [ws, "Knowledge base", productName]
     : view === "sequences" && seqTab === "pool" ? [ws, "Sequences", "Mailbox pool"]
     : view === "settings" ? [ws, "Settings", setSection]
@@ -561,7 +564,8 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
   const noSegments = view === "segments" && (leads === "empty" || (liveSegments ? liveSegments.phase === "ready" && liveSegments.list.length === 0 : SAVED_SEGMENTS.length === 0));
   const table = view === "companies" || (view === "segments" && !noSegments);
   const findCompanies = () => { go("discovery"); setSetupOpen(true); };
-  const actions = view === "unibox" ? <>
+  const actions = view === "home" ? <button type="button" className="c-btn c-btn--base" onClick={() => setPalette(true)}><Icon name="search" />Ask Corral</button>
+    : view === "unibox" ? <>
       <DropdownMenu align="end" width={240} label="Product" items={data ? [{ label: "All conversations", checked: true }] : [{ heading: "Replies about" }, { label: "All products", checked: true }, { label: "ColdTrace Sensors", meta: "11" }, { label: "ColdTrace Gateway", meta: "1" }]}
         trigger={(tp) => <button type="button" className="c-btn c-btn--quiet" {...tp}><Icon name="filter" />All products<Icon name="down" size={12} /></button>} />
       <Tooltip label="Archive thread" kbd="E" side="bottom"><button type="button" className="c-iconbtn" aria-label="Archive thread" onClick={() => archive(active)}><Icon name="archive" /></button></Tooltip>
@@ -578,7 +582,7 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
     : view === "companies" ? <><Button onClick={() => setImportOpen(true)}><Icon name="upload" />Import CSV</Button><Button variant="primary" onClick={findCompanies}><Icon name="globe" />Find companies</Button></>
     : view === "discovery" ? <><span className="d-credits"><span className="c-num c-strong">{(discoveryLive ? creditsLeft ?? 0 : CREDITS.left).toLocaleString("en-US")}</span> credits left this month</span>{discovery !== "empty" && (!discoveryLive || discRuns.length > 0) && <Button variant="primary" onClick={() => setSetupOpen(true)}><Icon name="plus" />New run</Button>}</>
     : view === "sequences" ? (data ? null : seqTab === "pool"
-      ? <Button onClick={() => router.push("/onboarding?step=4")}><Icon name="plus" />Connect a mailbox</Button>
+      ? <Button onClick={() => setSeqTab("pool")}><Icon name="plus" />Connect a mailbox</Button>
       : sequences !== "empty" && sequences !== "loading" && sequences !== "error" && (!sequencesLive || seqList.length > 0) ? <Button onClick={() => setNewSeq((x) => x + 1)}><Icon name="plus" />New sequence</Button> : null)
     : view === "segments" && noSegments ? null
     : view === "segments" ? <>{!data && <Button onClick={() => toast({ icon: "upload", children: `Exporting ${segment}`, meta: "CSV lands in your downloads" })}>Export</Button>}<Button variant="primary" disabled={!!data} onClick={() => setEnrollAll((x) => x + 1)}><Icon name="seq" />Enroll segment</Button></>
@@ -589,9 +593,10 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
     <>
       <AppShell frame={frame} className={className} active={view} onNavigate={go} crumbs={sessionError ? [ws, "Not connected"] : crumbs} actions={sessionError ? null : actions} collapsed={collapsed} onCollapsedChange={setCollapsed}
         onSearch={() => setPalette(true)} segment={segment} onSegment={(s) => place("segments", { segment: s })} defaultDrawer={drawer} hotkeys={hotkeys} account={account} onSignOut={signOut}
-        pool={{ sent: poolNow.sent, cap: poolNow.cap, mailboxes: poolNow.total, attention: poolNow.attention }} onPool={() => { go("sequences"); setSeqTab("pool"); }}
+        pool={{ sent: poolNow.sent, cap: poolNow.cap, mailboxes: poolNow.total, attention: poolNow.attention }} onPool={() => place("settings", { tab: "billing" })}
         counts={{ unibox: String(inboxLive && view === "unibox" && inboxPhase === "ready" ? needsYou(threads) : inboxLive ? (needsCount ?? 0) : needsYou(threads)) }} segments={view === "segments" && leads === "empty" ? [] : (data ? sidebarSegments ?? [] : sidebarSegments)}>
         {sessionError ? <SessionUnavailable {...sessionError} /> : <>
+        {view === "home" && <HomeView sample={!data} replyCount={data ? (needsCount ?? needsYou(threads)) : undefined} needs={data ? inTab(threads, "needs").slice(0, 3).map((t) => ({ id: t.id, title: t.subject || t.name, detail: t.snippet, action: "Review" })) : undefined} onAsk={() => setPalette(true)} onImport={() => { place("companies"); setImportOpen(true); }} onRuns={() => go("sequences")} onConversations={() => go("unibox")} onCompanies={() => go("companies")} onKnowledge={() => go("knowledge")} onNeed={(id) => { place("unibox"); setActive(id); setTab("needs"); setPane("read"); }} />}
         {view === "unibox" && data && !unibox && <DemoMailbox api={data.inbox} onThread={(t) => { setThreadsState(prev => [t, ...prev.filter(x => x.id !== t.id)]); setActive(t.id); setPane("read"); setInboxPhase("ready"); }} />}
         {view === "unibox" && <UniboxView key={unibox ?? inboxPhase} state={unibox ?? (inboxLive && inboxPhase !== "ready" ? inboxPhase : undefined)} threads={threads} setThreads={setThreads} active={active} setActive={setActive} tab={tab} setTab={setTab} pane={pane} setPane={setPane}
           onArchive={archive} onSend={data && !unibox ? async (id, text, requestId) => {
@@ -602,7 +607,7 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
         {table && <LeadsView key={`${view}-${segment ?? ""}`} view={view} state={leads} segment={segment} reviewSample={!data} importOpen={importOpen} onImportOpenChange={setImportOpen}
           builderOpen={builderOpen} onBuilderOpenChange={setBuilderOpen} enrollAllSignal={enrollAll} onFind={findCompanies} onEnroll={(n, replied) => { if (data) { toast({ children: "Sequence enrollment is not available yet." }); return; } setEnrollFor({ n, replied }); setEnroll(true); }} live={leadsLive} />}
         {view === "discovery" && <DiscoveryView key={discovery ?? (discoveryLive ? `${discPhase}:${discRuns.length}` : "sample")} state={discovery} catalog={discoveryLive ? { phase: discPhase, runs: discRuns, productName: data?.me.organization.name, creditsLeft, onRetry: () => { setDiscPhase("loading"); setDiscTry((n) => n + 1); }, onCreate: async (run) => { if (!data) throw new Error("Sign in to create a run."); const result = await data.discovery.create({ name: run.name, product: run.product, by: run.by, criteria: run.criteria, limit: run.limit, enrichAt: run.enrichAt, found: run.found, credits: run.credits, stages: run.stages, status: "running" }); if (!result.ok) throw new Error(result.error.message); const fresh = await data.discovery.credits(); if (fresh.ok) setCreditsLeft(fresh.value.left); return runFromApi(result.value, data.person.name); } } : undefined} setupOpen={setupOpen} onSetupOpenChange={setSetupOpen} onOpenCompanies={() => go("companies")} />}
-        {view === "sequences" && <SequencesView key={sequences ?? (sequencesLive ? `${seqPhase}:${seqList.length}` : "sample")} state={sequences} catalog={sequencesLive ? { phase: seqPhase, list: seqList, onRetry: () => { setSeqPhase("loading"); setSeqTry((n) => n + 1); }, onPersist: persistSequence } : undefined} tab={seqTab} onTabChange={setSeqTab} pool={pool} onPoolChange={setPool} newSignal={newSeq} onConnectMailbox={() => router.push("/onboarding?step=4")} />}
+        {view === "sequences" && <SequencesView key={sequences ?? (sequencesLive ? `${seqPhase}:${seqList.length}` : "sample")} state={sequences} catalog={sequencesLive ? { phase: seqPhase, list: seqList, onRetry: () => { setSeqPhase("loading"); setSeqTry((n) => n + 1); }, onPersist: persistSequence } : undefined} tab={seqTab} onTabChange={setSeqTab} pool={pool} onPoolChange={setPool} newSignal={newSeq} onConnectMailbox={() => setSeqTab("pool")} />}
         {noSegments && <div className="c-view c-view--center"><SegmentsEmpty onCreate={() => { place("companies"); setBuilderOpen(true); }}
           onImport={() => { place("companies"); setImportOpen(true); }} /></div>}
         {view === "contacts" && <ContactsView key={contacts ?? contactPhase} state={contacts} people={contactsLive ? { phase: contactPhase, rows: contactRows, onRetry: () => { setContactPhase("loading"); setContactTry((n) => n + 1); } } : undefined} onFind={() => place("discovery")} />}
@@ -614,7 +619,7 @@ function Demo({ initialView = "unibox", cmdk = false, collapsed: c0 = false, dra
           onIntegration={settingsLive ? async (id, status) => (data ? (await data.integrations.update(id, { status })).ok : false) : undefined} mcpCheck={settingsLive ? mcpCheck : undefined} />}
         {view === "knowledge" && <KnowledgeBase key={kbLive ? "live" : "sample"} state={kb} addOpen={kbAdd} onAddOpenChange={setKbAdd} contained={frame === "contained"} live={kbLive} />}
         {view === "products" && data && <ProductsView adding={adding} onAddingChange={setAdding} onChanged={() => kbProducts?.retry()} onOpen={(id) => { kbProducts?.select(id); place("knowledge"); }} />}
-        {!table && !noSegments && view !== "unibox" && view !== "contacts" && view !== "knowledge" && view !== "discovery" && view !== "sequences" && view !== "settings" && !(view === "products" && data) && <PendingView id={view} onSearch={() => setPalette(true)} />}
+        {!table && !noSegments && view !== "home" && view !== "unibox" && view !== "contacts" && view !== "knowledge" && view !== "discovery" && view !== "sequences" && view !== "settings" && !(view === "products" && data) && <PendingView id={view} onSearch={() => setPalette(true)} />}
         </>}
       </AppShell>
       {palette && <CommandPalette open onClose={() => setPalette(false)} {...cmds} />}

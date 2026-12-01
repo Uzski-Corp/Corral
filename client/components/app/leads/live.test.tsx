@@ -298,7 +298,7 @@ describe("useLiveLeads: segments", () => {
     await act(async () => { saved = await lv.createSegment({ name: "  Seafood ", rules: [{ id: "r", field: "industry", op: "is", value: ["Seafood"] }], match: "all", companyIds: ["c1"], fromImportId: "i7" }); });
     expect(saved).toBe(true);
     expect(bodies("POST /segments")[0]).toEqual({ name: "Seafood", rules: [{ field: "industry", op: "is", value: ["Seafood"] }], match: "all", company_ids: ["c1"], from_import_id: "i7" });
-    expect(lastToast()).toMatchObject({ children: "Saved segment “Seafood”", meta: "in the sidebar under Saved segments" });
+    expect(lastToast()).toMatchObject({ children: "Saved segment “Seafood”", meta: "in the sidebar under Saved views" });
     expect(s.refresh).toHaveBeenCalled();
     await act(async () => { saved = await lv.createSegment({ name: "Seafood", rules: [], match: "all" }); });
     expect(saved).toBe(false);

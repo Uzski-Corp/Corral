@@ -6,7 +6,7 @@ import { ChangelogPage } from "@/components/marketing/site/Changelog";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "What changed in Corral, and when.",
+  description: "Notable changes to Corral. This list starts with the current preview.",
   alternates: { canonical: ROUTES.changelog },
   openGraph: openGraphFor(ROUTES.changelog),
 };

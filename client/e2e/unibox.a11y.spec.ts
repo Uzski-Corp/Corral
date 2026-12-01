@@ -10,7 +10,7 @@ import { audit, WIDTHS } from "./axe";
  * UNIBOX_REVIEW_STATES.
  * Review project: `?state=` is off in production builds and there is no Unibox API yet (ENG-85).
  */
-const ROUTES = ["/app", ...UNIBOX_REVIEW_STATES.map((s) => `/app?state=${s}`)];
+const ROUTES = ["/app/unibox", ...UNIBOX_REVIEW_STATES.map((s) => `/app/unibox?state=${s}`)];
 
 for (const { name, viewport } of WIDTHS) {
   test.describe(`at ${name}`, () => {

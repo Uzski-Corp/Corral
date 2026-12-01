@@ -66,13 +66,13 @@ describe("PersistentOnboarding", () => {
     const live = await open();
     expect(screen.getByText("step 1")).toBeInTheDocument();
     expect(live.seed).toMatchObject({ name: "Kilima Dairies", tz: "nbo", team: "small", site: "https://kilima.co.ke", pages: [{ path: "/", title: "Home" }] });
-    expect(seen.props!.skipped).toEqual([4]);
+    expect(seen.props!.skipped).toEqual([]);
   });
 
   it("resumes past steps already done", async () => {
     workspace({ ...WS, product: { id: "p9", name: "Milk", description: null }, invites: [{ email: "a@x.co", role: "member" }] });
     const live = await open();
-    expect(screen.getByText("step 6")).toBeInTheDocument();
+    expect(screen.getByText("step 4")).toBeInTheDocument();
     expect(live.seed.product).toBe("Milk");
     expect(live.seed.invites).toEqual([["a@x.co", "member"]]);
   });
@@ -89,7 +89,7 @@ describe("PersistentOnboarding", () => {
     workspace(WS);
     const live = await open();
     expect(await act(() => live.onSave(snap()))).toBeNull();
-    expect(patches[0]).toEqual({ name: "Kilima", slug: "kilima", timezone: "nbo", team_size: "small", skipped: [4], complete: false,
+    expect(patches[0]).toEqual({ name: "Kilima", slug: "kilima", timezone: "nbo", team_size: "small", skipped: [5], complete: false,
       invites: [{ email: "a@kilima.co.ke", role: "admin" }, { email: "b@kilima.co.ke", role: "member" }] });
     expect(kb.products.map((p) => p.name)).toEqual(["Fresh milk"]);
     expect(await live.onSave(snap({ name: " ", slug: "", pitch: "" }))).toBeNull();

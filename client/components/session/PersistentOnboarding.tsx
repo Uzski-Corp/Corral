@@ -18,10 +18,22 @@ function problem(e: ApiError): string {
   return e.message;
 }
 
+/** Stored 3 is the site step. Stored 5 is teammates. Stored 4 was the old mailbox step and is ignored. */
+function uiSkipped(stored: number[]): number[] {
+  const ui: number[] = [];
+  if (stored.includes(3)) ui.push(3);
+  if (stored.includes(5)) ui.push(4);
+  return ui;
+}
+
+function storedSkipped(ui: number[]): number[] {
+  return ui.map((n) => (n === 4 ? 5 : n)).filter((n) => n === 3 || n === 5);
+}
+
 function resume(w: Workspace) {
-  const skipped = w.skipped.filter((n) => n >= 3 && n <= 5);
-  const done = [w.product ? 1 : 0, w.product ? 2 : 0, w.sitePages.length ? 3 : 0, w.invites.length ? 5 : 0].filter((n) => n > 0);
-  const step = [1, 2, 3, 4, 5].find((n) => !done.includes(n) && !skipped.includes(n)) ?? 6;
+  const skipped = uiSkipped(w.skipped);
+  const done = [w.product ? 1 : 0, w.product ? 2 : 0, w.sitePages.length ? 3 : 0, w.invites.length ? 4 : 0].filter((n) => n > 0);
+  const step = [1, 2, 3, 4].find((n) => !done.includes(n) && !skipped.includes(n)) ?? 4;
   return { step, done, skipped };
 }
 
@@ -81,7 +93,7 @@ export function PersistentOnboarding({ me }: { me: Me }) {
       ...(snap.slug.trim() ? { slug: snap.slug.trim() } : {}),
       timezone: snap.tz,
       team_size: snap.team,
-      skipped: snap.skipped,
+      skipped: storedSkipped(snap.skipped),
       invites: snap.invites.filter(([email]) => email.trim()).map(([email, role]) => ({
         email: email.trim(),
         role: role === "admin" || role === "viewer" ? role : "member",

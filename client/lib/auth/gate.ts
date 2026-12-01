@@ -7,7 +7,7 @@
  * SessionProvider confirms it with /me and sends a stale session back to sign-in.
  */
 import type { AuthMode } from "../config";
-import { APP_HOME, ONBOARDING, POST_LOGIN_LANDING, isAppPath, isProtected, safeReturnTo, signInUrl } from "./paths";
+import { APP_HOME, ONBOARDING, POST_LOGIN_LANDING, SIGN_IN, isAppPath, isProtected, safeReturnTo, signInUrl } from "./paths";
 
 export type GateInput = {
   mode: AuthMode;
@@ -37,10 +37,15 @@ export function decide(i: GateInput): GateDecision {
     return { type: "redirect", to: signInUrl(`${i.pathname}${i.search}`), clearReturnTo: false };
   }
 
-  // The API callback lands here after sign-in. Finish the trip the sign-in page started.
-  if (i.pathname === POST_LOGIN_LANDING && i.hasSession && i.returnTo !== null) {
-    const target = safeReturnTo(i.returnTo) ?? APP_HOME;
-    return { type: "redirect", to: withOnboarding(target, i.onboarded), clearReturnTo: true };
+  // "/" is the API callback, not a page. Signed out goes to sign-in. Signed in finishes the
+  // return path, or opens the app. The landing lives in its own repo.
+  if (i.pathname === POST_LOGIN_LANDING) {
+    if (!i.hasSession) return { type: "redirect", to: SIGN_IN, clearReturnTo: false };
+    if (i.returnTo !== null) {
+      const target = safeReturnTo(i.returnTo) ?? APP_HOME;
+      return { type: "redirect", to: withOnboarding(target, i.onboarded), clearReturnTo: true };
+    }
+    return { type: "redirect", to: i.onboarded ? APP_HOME : ONBOARDING, clearReturnTo: false };
   }
 
   if (i.hasSession && isAppPath(i.pathname) && !i.onboarded) {

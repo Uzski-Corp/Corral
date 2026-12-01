@@ -4,7 +4,8 @@ import { resetConfigCache } from "@/lib/config";
 import SignInPage from "@/app/sign-in/page";
 import OnboardingPage from "@/app/onboarding/page";
 import AppLayout from "@/app/app/layout";
-import UniboxPage from "@/app/app/page";
+import HomePage from "@/app/app/page";
+import UniboxPage from "@/app/app/unibox/page";
 import CompaniesPage from "@/app/app/companies/page";
 import DiscoveryPage from "@/app/app/discovery/page";
 import SequencesPage from "@/app/app/sequences/page";
@@ -16,7 +17,8 @@ const params = (q: Record<string, string | string[]>) => ({ params: Promise.reso
 const search = (q: Record<string, string | string[]>) => ({ searchParams: Promise.resolve(q) });
 const app = (slug: string[] | undefined, q: Record<string, string | string[]> = {}) => {
   const props = search(q);
-  if (!slug?.length) return UniboxPage(props);
+  if (!slug?.length) return HomePage(props);
+  if (slug[0] === "unibox") return UniboxPage(props);
   if (slug[0] === "companies") return CompaniesPage(props);
   if (slug[0] === "discovery") return DiscoveryPage(props);
   if (slug[0] === "sequences") return SequencesPage(props);
@@ -51,7 +53,7 @@ describe("/sign-in page", () => {
 describe("/onboarding and /app pages keep their review params", () => {
   it("renders the requested onboarding step", async () => {
     render(await OnboardingPage(params({ step: "3", skipped: "4", crawl: "done" }) as never));
-    expect(screen.getByText("Step 3 of 5")).toBeInTheDocument();
+    expect(screen.getByText("Step 3 of 4")).toBeInTheDocument();
   });
 
   it("renders the requested app view inside the session layout", async () => {
@@ -97,7 +99,7 @@ describe("/onboarding and /app pages keep their review params", () => {
   it("opens a unibox review state (M7)", async () => {
     vi.stubEnv("NEXT_PUBLIC_DESIGN_REVIEW", "1");
     resetConfigCache();
-    const page = await app(undefined, { state: "refused" });
+    const page = await app(["unibox"], { state: "refused" });
     render(AppLayout({ children: page, params: Promise.resolve({}) } as never));
     expect(await screen.findByText("Corral won’t draft this one")).toBeInTheDocument();
   });
@@ -114,7 +116,7 @@ describe("/onboarding and /app pages keep their review params", () => {
   it("opens a unibox handoff state (M8)", async () => {
     vi.stubEnv("NEXT_PUBLIC_DESIGN_REVIEW", "1");
     resetConfigCache();
-    const page = await app(undefined, { state: "meeting-cancelled" });
+    const page = await app(["unibox"], { state: "meeting-cancelled" });
     render(AppLayout({ children: page, params: Promise.resolve({}) } as never));
     expect(await screen.findByText("Grace cancelled the meeting")).toBeInTheDocument();
   });
@@ -124,6 +126,6 @@ describe("/onboarding and /app pages keep their review params", () => {
     resetConfigCache();
     const page = await OnboardingPage(params({}) as never);
     render(OnboardingLayout({ children: page, params: Promise.resolve({}) } as never));
-    expect(screen.getByText("Step 1 of 5")).toBeInTheDocument();
+    expect(screen.getByText("Step 1 of 4")).toBeInTheDocument();
   });
 });

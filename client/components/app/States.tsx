@@ -38,12 +38,13 @@ export function SkeletonThreads({ rows = 5, bare }: { rows?: number; /** inside 
   );
 }
 
-/* The whole app before anything has loaded (app/app/loading.tsx, and product frames on the marketing site before
-   they mount): the shell's outline at real sizes, the Unibox list in skeleton rows. Same sheen, same greys. */
+/* The whole app before the shell is ready (first paint under /app, and product frames on the marketing
+   site before they mount): the shell's outline at real sizes, the Unibox list in skeleton rows. Same sheen, same greys.
+   Sidenav changes do not show this. The shell stays mounted. */
 const NAV_W = [58, 74, 66, 70, 62, 72, 60, 84];
 export function AppSkeleton({ frame = "viewport", label = "Loading Corral" }: { frame?: "viewport" | "contained"; label?: string }) {
   return (
-    <div className={cx("c-shellbox c-appskel", frame === "viewport" && "c-shellbox--viewport")} role="status" aria-label={label}>
+    <div className={cx("c-shellbox c-appskel c-app", frame === "viewport" && "c-shellbox--viewport")} role="status" aria-label={label}>
       <div className="c-shell" aria-hidden="true">
         <div className="c-appskel__side">
           <span className="c-appskel__ws"><Skeleton w={20} h={20} r={6} /><Skeleton w={84} /></span>

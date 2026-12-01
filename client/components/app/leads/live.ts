@@ -337,7 +337,7 @@ export function useLiveLeads(input: { api: LeadsApi; productId: string | null; p
     const r = await api.createSegment({ name: name.trim(), rules: rulesToApi(rules, productId), match, company_ids: companyIds ?? [], ...(fromImportId ? { from_import_id: fromImportId } : {}) });
     if (!r.ok) { failToast(`Couldn’t save “${name.trim()}”`, r.error); return false; }
     segments?.refresh();
-    toast({ tone: "success", icon: "layers", children: `Saved segment “${r.value.name}”`, meta: "in the sidebar under Saved segments" });
+    toast({ tone: "success", icon: "layers", children: `Saved segment “${r.value.name}”`, meta: "in the sidebar under Saved views" });
     return true;
   }, [api, productId, segments, toast, failToast]);
 

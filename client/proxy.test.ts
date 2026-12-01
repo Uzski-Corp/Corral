@@ -26,7 +26,11 @@ describe("proxy with the app off (CORRAL_APP unset)", () => {
     expect(closed(proxy(req(path, { wos_session: "sealed", corral_onboarded: "1" })))).toBe("http://localhost:3000/_closed");
   });
 
-  it.each(["/", "/pricing", "/security", "/mcp", "/changelog", "/legal/terms", "/legal/privacy", "/terms", "/privacy", "/pricing/"])("%s opens", (path) => {
+  it("/", () => {
+    expect(proxy(req("/")).headers.get("location")).toBe("http://localhost:3000/sign-in");
+  });
+
+  it.each(["/pricing", "/security", "/mcp", "/changelog", "/legal/terms", "/legal/privacy", "/terms", "/privacy", "/pricing/"])("%s opens", (path) => {
     const res = proxy(req(path));
     expect(closed(res)).toBeNull();
     expect(res.headers.get("x-middleware-next")).toBe("1");
@@ -59,10 +63,11 @@ describe("proxy with the app on", () => {
     expect(res.cookies.get("corral_return_to")?.value).toBe("");
   });
 
-  it("serves / (the Open Range landing) to signed-out visitors and signed-in visitors who aren't mid-sign-in", () => {
-    expect(proxy(req("/")).headers.get("x-middleware-next")).toBe("1");
-    expect(proxy(req("/", { corral_return_to: "/app" })).headers.get("x-middleware-next")).toBe("1");
-    expect(proxy(req("/", { wos_session: "sealed", corral_onboarded: "1" })).headers.get("x-middleware-next")).toBe("1");
+  it("sends / to sign-in when signed out, and to the app when signed in", () => {
+    expect(proxy(req("/")).headers.get("location")).toBe("http://localhost:3000/sign-in");
+    expect(proxy(req("/", { corral_return_to: "/app" })).headers.get("location")).toBe("http://localhost:3000/sign-in");
+    expect(proxy(req("/", { wos_session: "sealed", corral_onboarded: "1" })).headers.get("location")).toBe("http://localhost:3000/app");
+    expect(proxy(req("/", { wos_session: "sealed" })).headers.get("location")).toBe("http://localhost:3000/onboarding");
   });
 
   it("uses the configured session cookie name", () => {
